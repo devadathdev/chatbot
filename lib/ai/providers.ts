@@ -1,6 +1,7 @@
 import { customProvider, gateway } from "ai";
 import { isTestEnvironment } from "../constants";
 import { titleModel } from "./models";
+import { createOllamaModel } from "./providers/ollama";
 
 export const myProvider = isTestEnvironment
   ? (() => {
@@ -17,6 +18,11 @@ export const myProvider = isTestEnvironment
 export function getLanguageModel(modelId: string) {
   if (isTestEnvironment && myProvider) {
     return myProvider.languageModel(modelId);
+  }
+
+  if (modelId.startsWith("ollama/")) {
+    const modelName = modelId.replace("ollama/", "");
+    return createOllamaModel(modelName);
   }
 
   return gateway.languageModel(modelId);

@@ -23,6 +23,10 @@ import {
   chat,
   type DBMessage,
   document,
+  type KnowledgeChunk,
+  type Knowledgebase,
+  knowledgebase,
+  knowledgeChunk,
   message,
   type Suggestion,
   stream,
@@ -609,6 +613,104 @@ export async function createStreamId({
     throw new ChatbotError(
       "bad_request:database",
       "Failed to create stream id"
+    );
+  }
+}
+
+export async function createKnowledgebase({
+  userId,
+  fileName,
+  fileType,
+}: {
+  userId: string;
+  fileName: string;
+  fileType: string;
+}) {
+  try {
+    const [kb] = await db
+      .insert(knowledgebase)
+      .values({ userId, fileName, fileType })
+      .returning();
+    return kb;
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to create knowledgebase entry"
+    );
+  }
+}
+
+export async function getKnowledgebasesByUserId({ userId }: { userId: string }) {
+  try {
+    return await db
+      .select()
+      .from(knowledgebase)
+      .where(eq(knowledgebase.userId, userId))
+      .orderBy(desc(knowledgebase.createdAt));
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to get knowledgebases by user id"
+    );
+  }
+}
+
+export async function deleteKnowledgebaseById({ id }: { id: string }) {
+  try {
+    await db.delete(knowledgeChunk).where(eq(knowledgeChunk.knowledgebaseId, id));
+    const [deleted] = await db
+      .delete(knowledgebase)
+      .where(eq(knowledgebase.id, id))
+      .returning();
+    return deleted;
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to delete knowledgebase"
+    );
+  }
+}
+
+export async function saveKnowledgeChunks({
+  chunks,
+}: {
+  chunks: { knowledgebaseId: string; content: string; embedding?: number[] }[];
+}) {
+  try {
+    return await db.insert(knowledgeChunk).values(
+      chunks.map((chunk) => ({
+        knowledgebaseId: chunk.knowledgebaseId,
+        content: chunk.content,
+        embedding: chunk.embedding ? JSON.stringify(chunk.embedding) : null,
+      }))
+    );
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to save knowledge chunks"
+    );
+  }
+}
+
+export async function getAllKnowledgeChunksByUserId({ userId }: { userId: string }) {
+  try {
+    const kbs = await db
+      .select({ id: knowledgebase.id })
+      .from(knowledgebase)
+      .where(eq(knowledgebase.userId, userId));
+
+    if (kbs.length === 0) return [];
+
+    const kbIds = kbs.map((kb) => kb.id);
+
+    return await db
+      .select()
+      .from(knowledgeChunk)
+      .where(inArray(knowledgeChunk.knowledgebaseId, kbIds));
+  } catch (_error) {
+    throw new ChatbotError(
+      "bad_request:database",
+      "Failed to get knowledge chunks by user id"
     );
   }
 }

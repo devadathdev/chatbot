@@ -6,8 +6,10 @@ import equal from "fast-deep-equal";
 import {
   ArrowUpIcon,
   BrainIcon,
+  BookOpenIcon,
   EyeIcon,
   LockIcon,
+  MicIcon,
   WrenchIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -53,6 +55,7 @@ import {
 } from "../ai-elements/prompt-input";
 import { Button } from "../ui/button";
 import { PaperclipIcon, StopIcon } from "./icons";
+import { KnowledgebaseDialog } from "./knowledgebase-dialog";
 import { PreviewAttachment } from "./preview-attachment";
 import {
   type SlashCommand,
@@ -61,6 +64,7 @@ import {
 } from "./slash-commands";
 import { SuggestedActions } from "./suggested-actions";
 import type { VisibilityType } from "./visibility-selector";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 
 function setCookie(name: string, value: string) {
   const maxAge = 60 * 60 * 24 * 365;
@@ -204,6 +208,13 @@ function PureMultimodalInput({
           },
         });
         break;
+      case "kb": {
+        const kbBtn = document.querySelector<HTMLButtonElement>(
+          "[data-testid='knowledgebase-button']"
+        );
+        kbBtn?.click();
+        break;
+      }
       default:
         break;
     }
@@ -214,6 +225,17 @@ function PureMultimodalInput({
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashQuery, setSlashQuery] = useState("");
   const [slashIndex, setSlashIndex] = useState(0);
+
+  const {
+    state: speechState,
+    isSupported: speechSupported,
+    startListening: startSpeech,
+    stopListening: stopSpeech,
+  } = useSpeechRecognition({
+    onResult: (text) => {
+      setInput((prev) => prev + (prev ? " " : "") + text);
+    },
+  });
 
   const submitForm = useCallback(() => {
     window.history.pushState(
@@ -517,6 +539,35 @@ function PureMultimodalInput({
         />
         <PromptInputFooter className="px-3 pb-3">
           <PromptInputTools>
+            {speechSupported && (
+              <Button
+                className={cn(
+                  "h-7 w-7 rounded-lg border border-border/40 p-1 transition-colors",
+                  speechState === "listening"
+                    ? "border-red-400 bg-red-50 text-red-500 dark:bg-red-950/30"
+                    : "text-foreground hover:border-border"
+                )}
+                data-testid="voice-button"
+                disabled={status !== "ready"}
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (speechState === "listening") {
+                    stopSpeech();
+                  } else {
+                    startSpeech();
+                  }
+                }}
+                title={
+                  speechState === "listening"
+                    ? "Stop recording"
+                    : "Voice input"
+                }
+                variant="ghost"
+              >
+                <MicIcon size={14} />
+              </Button>
+            )}
+            <KnowledgebaseDialog />
             <AttachmentsButton
               fileInputRef={fileInputRef}
               selectedModelId={selectedModelId}
@@ -716,6 +767,7 @@ function PureModelSelectorCompact({
               moonshotai: "Moonshot",
               morph: "Morph",
               nvidia: "Nvidia",
+              ollama: "Ollama (Local)",
               openai: "OpenAI",
               perplexity: "Perplexity",
               "prime-intellect": "Prime Intellect",

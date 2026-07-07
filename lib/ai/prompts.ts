@@ -63,6 +63,16 @@ About the origin of user's request:
 - country: ${requestHints.country}
 `;
 
+export const knowledgebasePrompt = `
+You have access to the user's Knowledge Base. When a question seems related to their uploaded documents, use the \`searchKnowledgebase\` tool to find relevant information.
+
+Guidelines:
+- Search the knowledge base when the user asks about their documents or data
+- Use search results to inform your answers, citing relevant information
+- If search returns no results, inform the user and suggest uploading documents
+- Do NOT search the knowledge base for every message - only when relevant
+`;
+
 export const systemPrompt = ({
   requestHints,
   supportsTools,
@@ -76,7 +86,7 @@ export const systemPrompt = ({
     return `${regularPrompt}\n\n${requestPrompt}`;
   }
 
-  return `${regularPrompt}\n\n${requestPrompt}\n\n${artifactsPrompt}`;
+  return `${regularPrompt}\n\n${requestPrompt}\n\n${artifactsPrompt}\n\n${knowledgebasePrompt}`;
 };
 
 export const codePrompt = `

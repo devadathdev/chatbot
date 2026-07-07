@@ -2,6 +2,7 @@
 
 import {
   BombIcon,
+  BookOpenIcon,
   ListIcon,
   PaletteIcon,
   PenLineIcon,
@@ -19,6 +20,13 @@ export type SlashCommand = {
   action: string;
   shortcut?: string;
 };
+
+export function openKnowledgebase() {
+  const btn = document.querySelector<HTMLButtonElement>(
+    "[data-testid='knowledgebase-button']"
+  );
+  btn?.click();
+}
 
 export const slashCommands: SlashCommand[] = [
   {
@@ -62,6 +70,12 @@ export const slashCommands: SlashCommand[] = [
     description: "Delete all chats",
     icon: <BombIcon className="size-3.5" />,
     action: "purge",
+  },
+  {
+    name: "kb",
+    description: "Open knowledge base",
+    icon: <BookOpenIcon className="size-3.5" />,
+    action: "kb",
   },
 ];
 

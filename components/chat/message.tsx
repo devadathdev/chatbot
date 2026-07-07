@@ -20,6 +20,8 @@ import { MessageActions } from "./message-actions";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
+import { useTextToSpeech } from "@/hooks/use-text-to-speech";
+import { Volume2Icon } from "lucide-react";
 
 const PurePreviewMessage = ({
   addToolApprovalResponse,
@@ -49,6 +51,9 @@ const PurePreviewMessage = ({
   );
 
   useDataStream();
+
+  const { speak: speakText, stop: stopSpeech, isSpeaking, isSupported: ttsSupported } =
+    useTextToSpeech();
 
   const isUser = message.role === "user";
   const isAssistant = message.role === "assistant";
@@ -304,15 +309,41 @@ const PurePreviewMessage = ({
     return null;
   });
 
+  const textContent = message.parts
+    ?.filter((p) => p.type === "text")
+    .map((p) => p.text)
+    .join(" ");
+
   const actions = !isReadonly && (
-    <MessageActions
-      chatId={chatId}
-      isLoading={isLoading}
-      key={`action-${message.id}`}
-      message={message}
-      onEdit={onEdit ? () => onEdit(message) : undefined}
-      vote={vote}
-    />
+    <div className="flex items-center gap-1">
+      {isAssistant && ttsSupported && textContent && (
+        <button
+          className="flex size-6 items-center justify-center rounded text-muted-foreground/40 transition-colors hover:text-foreground"
+          onClick={(e) => {
+            e.preventDefault();
+            if (isSpeaking) {
+              stopSpeech();
+            } else {
+              speakText(textContent);
+            }
+          }}
+          title={isSpeaking ? "Stop" : "Read aloud"}
+          type="button"
+        >
+          <Volume2Icon
+            className={cn("size-3.5", isSpeaking && "text-blue-500")}
+          />
+        </button>
+      )}
+      <MessageActions
+        chatId={chatId}
+        isLoading={isLoading}
+        key={`action-${message.id}`}
+        message={message}
+        onEdit={onEdit ? () => onEdit(message) : undefined}
+        vote={vote}
+      />
+    </div>
   );
 
   const content = isThinking ? (

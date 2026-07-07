@@ -134,3 +134,27 @@ export const stream = pgTable(
 );
 
 export type Stream = InferSelectModel<typeof stream>;
+
+export const knowledgebase = pgTable("Knowledgebase", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  userId: uuid("userId")
+    .notNull()
+    .references(() => user.id),
+  fileName: text("fileName").notNull(),
+  fileType: text("fileType").notNull(),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+});
+
+export type Knowledgebase = InferSelectModel<typeof knowledgebase>;
+
+export const knowledgeChunk = pgTable("KnowledgeChunk", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  knowledgebaseId: uuid("knowledgebaseId")
+    .notNull()
+    .references(() => knowledgebase.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  embedding: json("embedding"),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+});
+
+export type KnowledgeChunk = InferSelectModel<typeof knowledgeChunk>;

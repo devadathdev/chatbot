@@ -82,6 +82,31 @@ export const chatModels: ChatModel[] = [
     description: "Fast non-reasoning model with tool use",
     gatewayOrder: ["xai"],
   },
+  ...(process.env.OLLAMA_BASE_URL
+    ? [
+        {
+          id: "ollama/llama3.2",
+          name: "Llama 3.2 (Local)",
+          provider: "ollama",
+          description: "Local Llama 3.2 via Ollama",
+          gatewayOrder: ["ollama"],
+        },
+        {
+          id: "ollama/mistral",
+          name: "Mistral (Local)",
+          provider: "ollama",
+          description: "Local Mistral via Ollama",
+          gatewayOrder: ["ollama"],
+        },
+        {
+          id: "ollama/codellama",
+          name: "CodeLlama (Local)",
+          provider: "ollama",
+          description: "Local CodeLlama via Ollama",
+          gatewayOrder: ["ollama"],
+        },
+      ]
+    : []),
 ];
 
 export async function getCapabilities(): Promise<
