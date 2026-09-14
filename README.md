@@ -10,6 +10,7 @@
 <p align="center">
   <a href="https://chatbot.ai-sdk.dev/docs"><strong>Read Docs</strong></a> ·
   <a href="#features"><strong>Features</strong></a> ·
+  <a href="#multi-agent-system"><strong>Multi-Agent System</strong></a> ·
   <a href="#model-providers"><strong>Model Providers</strong></a> ·
   <a href="#knowledge-base"><strong>Knowledge Base</strong></a> ·
   <a href="#voice--speech"><strong>Voice & Speech</strong></a> ·
@@ -27,18 +28,37 @@
 - [AI SDK](https://ai-sdk.dev/docs/introduction)
   - Unified API for generating text, structured objects, and tool calls with LLMs
   - Hooks for building dynamic chat and generative user interfaces
-  - Supports OpenAI, Anthropic, Google, xAI, and other model providers via AI Gateway
-- [shadcn/ui](https://ui.shadcn.com)
-  - Styling with [Tailwind CSS](https://tailwindcss.com)
-  - Component primitives from [Radix UI](https://radix-ui.com) for accessibility and flexibility
 - Data Persistence
   - [Neon Serverless Postgres](https://vercel.com/marketplace/neon) for saving chat history and user data
   - [Vercel Blob](https://vercel.com/storage/blob) for efficient file storage
 - [Auth.js](https://authjs.dev)
   - Simple and secure authentication
+- **Multi-Agent System** - Run specialist agents in parallel and synthesize their findings with a lead agent
 - **RAG Knowledge Base** - Upload documents and let the AI search them for answers
 - **Voice Input / Read Aloud** - Speech-to-text input and text-to-speech output using the Web Speech API
 - **Local LLM Support** - Connect to Ollama for fully local, private AI inference
+
+## Multi-Agent System
+
+The multi-agent layer provides a practical specialist/lead architecture:
+
+- **Research Agent** - gathers facts, assumptions, constraints, and evidence
+- **Analysis Agent** - independently reasons about approaches, trade-offs, and edge cases
+- **Critic Agent** - challenges assumptions and identifies errors, risks, and failure modes
+- **Planning Agent** - turns the task into an actionable execution plan
+- **Lead Agent** - synthesizes the specialist reports, resolves disagreements, and produces the final answer
+
+The specialist agents run concurrently, then the lead agent receives their reports for synthesis. The implementation is in `lib/ai/multi-agent.ts` and is exposed through an authenticated `POST /api/agents` endpoint.
+
+Example request:
+
+```bash
+curl -X POST http://localhost:3000/api/agents \
+  -H 'Content-Type: application/json' \
+  -d '{"task":"Design a production-ready feature for my chatbot","roles":["researcher","analyst","critic","planner"]}'
+```
+
+The endpoint returns the synthesized `answer`, individual `agents` reports, and the `modelId` used. You can provide `modelId` to select any model already enabled in the chatbot, including configured Ollama models.
 
 ## Model Providers
 
@@ -112,7 +132,7 @@ You can deploy your own version of Chatbot to Vercel with one click:
 
 ## Running locally
 
-You will need to use the environment variables [defined in `.env.example`](.env.example) to run Chatbot. It's recommended you use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) for this, but a `.env` file is all that is necessary.
+You will need to use the environment variables [defined in `.env.example`](.env.example) to run Chatbot. It's recommended to use [Vercel Environment Variables](https://vercel.com/docs/projects/environment-variables) for this, but a `.env` file is all that is necessary.
 
 > Note: You should not commit your `.env` file or it will expose secrets that will allow others to control access to your various AI and authentication provider accounts.
 
